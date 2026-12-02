@@ -32,7 +32,7 @@ export default function Layout() {
       <aside className={`sidebar ${open ? "open" : ""}`}>
         <div className="sidebar-top">
           <NavLink to="/" className="logo" onClick={() => setOpen(false)}>
-            <span className="logo-mark" aria-hidden="true">B</span>
+            <img className="logo-mark" src="/logo.png" alt="" width="40" height="40" />
             <span>
               BalanceFood
               <small>Tu beca, bien repartida</small>

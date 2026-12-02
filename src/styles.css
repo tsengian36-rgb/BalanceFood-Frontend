@@ -53,10 +53,7 @@ a { color: var(--primary); }
 .sidebar-top { display: flex; align-items: center; justify-content: space-between; }
 .logo { display: flex; gap: 0.75rem; align-items: center; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.15rem; }
 .logo small { display: block; font-weight: 400; font-size: 0.75rem; color: #b9c4dd; }
-.logo-mark {
-  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-  background: var(--amber-500); color: var(--navy-900); font-weight: 800; font-size: 1.3rem;
-}
+.logo-mark { width: 40px; height: 40px; border-radius: 12px; display: block; }
 .menu-toggle { display: none; }
 nav { display: flex; flex-direction: column; gap: 0.25rem; }
 .nav-link {
