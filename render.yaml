@@ -1,0 +1,15 @@
+# Blueprint de Render para la web (sitio estático). En Render: New > Blueprint > este repositorio.
+# Definir VITE_API_URL con la URL de la API desplegada, por ejemplo https://balancefood-api.onrender.com/api/v1
+services:
+  - type: web
+    name: balancefood-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
