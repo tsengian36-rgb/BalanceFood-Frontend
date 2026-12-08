@@ -98,11 +98,14 @@ npm test
 
 ## Despliegue
 
-Sitio estático: `npm ci && npm run build` y publicar `dist/` (Vercel, Netlify o Render Static Site).
-`vercel.json` y `public/_redirects` ya incluyen la regla `/* → /index.html` para que React Router funcione al recargar.
-Definir `VITE_API_URL` con la URL de la API desplegada y, en la API, `FRONTEND_ORIGIN` con el dominio de la web.
+Producción en el servidor del curso con **Jenkins + Docker** (`Jenkinsfile`, `Dockerfile`, `nginx.conf`):
 
-- **URL de producción de la web:** _(completar al desplegar)_
+- `docker build` compila la SPA con Vite (Node 22) y la sirve con Nginx. `VITE_API_URL` se incrusta al compilar (`https://apisecondfood.frubilarz.cl/api/v1`).
+- En `main`, Jenkins despliega el contenedor `secondfood-frontend` en `127.0.0.1:4107` y verifica `/health` y que `/` devuelva la SPA.
+- `nginx.conf` responde `index.html` en cualquier ruta (React Router) y cachea `/assets/`, cuyos nombres llevan hash.
+- **Web:** https://websecondfood.frubilarz.cl
+
+Alternativa: sitio estático en Vercel, Netlify o Render. `vercel.json` y `public/_redirects` ya traen la regla `/* → /index.html`.
 
 ## Flujo de trabajo
 
