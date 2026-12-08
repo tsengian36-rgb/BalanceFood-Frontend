@@ -94,7 +94,8 @@ src/
 npm test
 ```
 
-18 tests: cliente API (token, 401, 422, sin red), mensajes de error, formatos, formulario de login y `RoleGate`/inicio por rol.
+22 tests: cliente API (token, 401, 422, sin red), mensajes de error (incluido servidor no disponible), formatos, formulario de login,
+`RoleGate`/inicio por rol y `RequireAuth` (si el servidor no responde al recargar, ofrece *Reintentar* sin cerrar la sesión).
 
 ## Despliegue
 

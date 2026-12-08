@@ -10,6 +10,10 @@ describe("messageFor", () => {
     expect(messageFor(new ApiError("forbidden", 403))).toBe("No tienes permisos para realizar esta acción.");
   });
 
+  it("avisa cuando el servidor está caído o reiniciándose (502/503/504)", () => {
+    [502, 503, 504].forEach((s) => expect(messageFor(new ApiError("Bad Gateway", s))).toMatch(/no está disponible/));
+  });
+
   it("no expone errores 500", () => {
     expect(messageFor(new ApiError("PG::Error stack trace", 500))).toBe("El servidor tuvo un problema. Inténtalo más tarde.");
   });

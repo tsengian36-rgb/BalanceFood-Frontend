@@ -8,6 +8,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(() => Boolean(tokenStore.get()));
   const [sessionExpired, setSessionExpired] = useState(false);
+  // Error al recuperar la sesión que NO es un 401 (sin internet, servidor reiniciándose):
+  // se conserva el token y se ofrece reintentar en vez de mandar a la persona al login.
+  const [restoreError, setRestoreError] = useState(null);
 
   // Si la API responde 401 en cualquier pantalla, se cierra la sesión y se vuelve al login.
   useEffect(() => {
@@ -18,19 +21,32 @@ export function AuthProvider({ children }) {
   }, []);
 
   // Al recargar la página se recupera el usuario a partir del token guardado.
-  useEffect(() => {
-    if (!tokenStore.get()) return;
+  // Un 401 ya borra el token en el cliente HTTP; cualquier otro error permite reintentar.
+  const restoreSession = useCallback(() => {
+    if (!tokenStore.get()) {
+      setChecking(false);
+      return;
+    }
+    setChecking(true);
+    setRestoreError(null);
     authApi
       .me()
       .then(setUser)
-      .catch(() => tokenStore.clear())
+      .catch((err) => {
+        if (err?.status !== 401) setRestoreError(err);
+      })
       .finally(() => setChecking(false));
   }, []);
+
+  useEffect(() => {
+    restoreSession();
+  }, [restoreSession]);
 
   const startSession = useCallback(({ token, user: sessionUser }) => {
     tokenStore.set(token);
     setUser(sessionUser);
     setSessionExpired(false);
+    setRestoreError(null);
   }, []);
 
   const login = useCallback(async (email, password) => {
@@ -50,6 +66,7 @@ export function AuthProvider({ children }) {
     }
     tokenStore.clear();
     setUser(null);
+    setRestoreError(null);
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -61,6 +78,8 @@ export function AuthProvider({ children }) {
       user,
       checking,
       sessionExpired,
+      restoreError,
+      restoreSession,
       login,
       signup,
       logout,
@@ -68,7 +87,7 @@ export function AuthProvider({ children }) {
       setUser,
       hasRole: (...roles) => Boolean(user && roles.includes(user.role)),
     }),
-    [user, checking, sessionExpired, login, signup, logout, refreshUser]
+    [user, checking, sessionExpired, restoreError, restoreSession, login, signup, logout, refreshUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
