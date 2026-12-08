@@ -1,15 +1,15 @@
 # BalanceFood — Aplicación web (frontend)
 
-Interfaz web de **BalanceFood**: plataforma para que estudiantes con la Beca de Alimentación JUNAEB comparen precios de platos, registren sus gastos y sepan cuánto pueden gastar cada día para que el saldo les alcance hasta fin de mes.
+Interfaz web de **BalanceFood**: estudiantes con la Beca JUNAEB comparan precios reales de los locales de su campus,
+registran lo que comen y saben cuánto pueden gastar cada día; los comercios publican su carta y el administrador
+gestiona campus y roles. Consume la [API Rails](https://github.com/tsengian36-rgb/BalanceFood-Backend);
+la app móvil vive en [BalanceFood/mobile](https://github.com/tsengian36-rgb/BalanceFood/tree/main/mobile).
 
-Proyecto de la asignatura **Computación Web y Móvil** (UTEM) — Tarea 1: Aplicación Web.
-Autor: Ian Nicolás Tseng Pereira.
-
-API (backend): https://github.com/tsengian36-rgb/balancefood-backend
+Proyecto de **Computación Web y Móvil (INFO8)** — UTEM.
 
 ## Stack
 
-React 18 · Vite 5 · React Router 6 · JavaScript · CSS simple
+React 18 · Vite 5 · React Router 6 · JavaScript · CSS propio (responsive, sin framework) · Vitest + Testing Library.
 
 ## Puesta en marcha
 
@@ -21,11 +21,10 @@ cp .env.example .env     # ajusta VITE_API_URL si la API no está en localhost:3
 npm run dev              # http://localhost:5173
 ```
 
-Usuario de prueba (creado por el seed de la API): `test@balancefood.cl` / `Password123`
-
 | Script | Qué hace |
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
+| `npm test` | Tests (Vitest) |
 | `npm run build` | Build de producción en `dist/` |
 | `npm run preview` | Sirve el build localmente |
 
@@ -35,40 +34,76 @@ Usuario de prueba (creado por el seed de la API): `test@balancefood.cl` / `Passw
 |---|---|
 | `VITE_API_URL` | URL base de la API, por ejemplo `http://localhost:3000/api/v1`. Se fija al hacer el build. |
 
-## Estructura
+## Usuarios de prueba
+
+Contraseña **`Password123`**: `estudiante@balancefood.cl` · `comercio@balancefood.cl` · `comercio2@balancefood.cl` · `admin@balancefood.cl`.
+
+## Pantallas por rol
+
+| Ruta | Pantalla | Quién la ve | Endpoints |
+|---|---|---|---|
+| `/explorar` | Catálogo por campus y búsqueda | Todos (sin sesión también) | `GET /campuses`, `GET /restaurants` |
+| `/locales/:id` | Carta del local; "Lo comí hoy" (estudiante); "Administrar carta" si `permissions.manage_menu` | Todos | `GET /restaurants/:id`, `POST /expenses` |
+| `/login`, `/registro` | Ingreso y registro (estudiante o comercio) | Visitantes | `POST /auth/login`, `POST /auth/signup` |
+| `/panel` | Saldo, presupuesto diario, proyección, alerta, últimos 7 días, gasto por categoría | Estudiante | `GET /summary`, `PATCH /profile` |
+| `/recomendador` | Simulador de saldo + campus → platos que alcanzan | Estudiante | `GET /recommendations` |
+| `/gastos` | CRUD de gastos con filtro por mes | Usuarios con sesión | `GET/POST/PATCH/DELETE /expenses` |
+| `/mis-locales` | CRUD de locales (con "Usar mi ubicación") | Comercio (propios), admin (todos) | `GET /restaurants/mine`, `POST/PATCH/DELETE /restaurants` |
+| `/mis-locales/:id/carta` | CRUD de platos y disponibilidad | Dueño o admin | `GET /restaurants/:id`, `POST/PATCH/DELETE /menu_items` |
+| `/admin/campus` | CRUD de campus | Admin | `GET/POST/PATCH/DELETE /campuses` |
+| `/admin/usuarios` | Cambio de rol | Admin | `GET /admin/users`, `PATCH /admin/users/:id` |
+
+## Roles en la interfaz
+
+- `RequireAuth roles={[...]}` protege rutas: sin sesión redirige al login; con un rol no permitido muestra **Acceso denegado**.
+- El menú lateral muestra solo las secciones del rol.
+- Los botones Editar/Eliminar de locales y platos dependen de `permissions` que entrega la API.
+- Ocultar es solo UX: si igual se intenta, la API responde **403** y se muestra "No tienes permisos para realizar esta acción".
+
+## Arquitectura
 
 ```
 src/
-  api.js            cliente fetch: agrega el JWT y cierra la sesión ante un 401
-  auth.jsx          contexto de sesión (login, signup, logout)
-  CrudPage.jsx      pantalla CRUD genérica (listar, crear, editar, eliminar)
-  App.jsx           navegación y rutas protegidas
-  main.jsx          punto de entrada
-  index.css         estilos
-  pages/
-    Login.jsx  Register.jsx  Restaurants.jsx  MenuItems.jsx  Expenses.jsx  Recommendations.jsx
+  api/client.js         fetch: base URL por variable de entorno, JWT, errores normalizados, 401 → cierra sesión
+  api/endpoints.js      todas las rutas de la API en un solo lugar
+  auth/AuthContext.jsx  sesión (login, registro, logout con revocación, usuario actual)
+  auth/guards.jsx       RequireAuth, RoleGate, inicio según rol
+  hooks/useAsync.js     carga asíncrona con loading/error/reload (descarta respuestas obsoletas)
+  lib/errors.js         mensaje por código HTTP y errores 422 por campo
+  lib/format.js         pesos chilenos, fechas
+  components/           Layout (menú por rol) y componentes de UI (Field, Notice, ErrorState…)
+  pages/                una página por pantalla
+  test/                 tests de Vitest
 ```
 
-## Pantallas y endpoints que consumen
+## Manejo de errores y estados
 
-| Pantalla | Endpoints |
+| Situación | Comportamiento |
 |---|---|
-| `Login.jsx` | `POST /auth/login` |
-| `Register.jsx` | `POST /auth/signup` |
-| `App.jsx` (sesión) | `GET /auth/me`, `DELETE /auth/logout` |
-| `Restaurants.jsx` | `GET/POST /restaurants`, `PATCH/DELETE /restaurants/:id` |
-| `MenuItems.jsx` | `GET/POST /menu_items`, `PATCH/DELETE /menu_items/:id`, `GET /restaurants` |
-| `Expenses.jsx` | `GET/POST /expenses`, `PATCH/DELETE /expenses/:id`, `GET /menu_items` |
-| `Recommendations.jsx` | `GET /recommendations?budget=` |
+| Carga | Spinner con texto en cada pantalla |
+| Éxito | Aviso verde que se cierra solo |
+| 422 | Mensaje bajo cada campo (`fieldErrorsFrom`) + resumen |
+| 401 | Se borra el token y se vuelve al login con "Tu sesión expiró" |
+| 403 | Página o aviso "Acceso denegado" |
+| 404 | Mensaje claro y enlace para volver |
+| Sin conexión / 5xx | Mensaje entendible y botón **Reintentar** |
 
-## Sesión
+## Tests
 
-El JWT se guarda en `localStorage` y se envía en la cabecera `Authorization: Bearer <token>`. Si la API responde 401 (token vencido o revocado), `api.js` borra el token y la app vuelve a la pantalla de login.
+```bash
+npm test
+```
+
+18 tests: cliente API (token, 401, 422, sin red), mensajes de error, formatos, formulario de login y `RoleGate`/inicio por rol.
 
 ## Despliegue
 
-Sitio estático: `npm ci && npm run build` y publicar `dist/`. Define `VITE_API_URL` con la URL de la API desplegada y agrega una regla de reescritura `/*` → `/index.html` para que React Router funcione al recargar. En la API, `FRONTEND_ORIGIN` debe incluir el dominio del frontend.
+Sitio estático: `npm ci && npm run build` y publicar `dist/` (Vercel, Netlify o Render Static Site).
+`vercel.json` y `public/_redirects` ya incluyen la regla `/* → /index.html` para que React Router funcione al recargar.
+Definir `VITE_API_URL` con la URL de la API desplegada y, en la API, `FRONTEND_ORIGIN` con el dominio de la web.
+
+- **URL de producción de la web:** _(completar al desplegar)_
 
 ## Flujo de trabajo
-Ramas `feat/*` → PR a `release` → PR de `release` a `main`. Cada PR contiene un solo cambio con un commit.
-Ramas `feat/*` → PR a `release` → PR de `release` a `main`. Cada PR contiene un solo cambio con un commit.
+
+Ramas por funcionalidad → Pull Request con code review de otro integrante → merge a `main`. CI (GitHub Actions) corre tests y build en cada PR.
