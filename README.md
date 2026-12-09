@@ -9,7 +9,7 @@ Proyecto de **Computación Web y Móvil (INFO8)** — UTEM.
 
 ## Stack
 
-React 18 · Vite 5 · React Router 6 · JavaScript · CSS propio (responsive, sin framework) · Vitest + Testing Library.
+React 18 · Vite 5 · React Router 7 · JavaScript · CSS propio (responsive, sin framework) · Vitest + Testing Library · ESLint 9.
 
 ## Puesta en marcha
 
@@ -25,6 +25,7 @@ npm run dev              # http://localhost:5173
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
 | `npm test` | Tests (Vitest) |
+| `npm run lint` | ESLint (JS, React, hooks) |
 | `npm run build` | Build de producción en `dist/` |
 | `npm run preview` | Sirve el build localmente |
 
@@ -124,4 +125,6 @@ Alternativa: sitio estático en Vercel, Netlify o Render. `vercel.json` y `publi
 
 ## Flujo de trabajo
 
-Ramas por funcionalidad → Pull Request con code review de otro integrante → merge a `main`. CI (GitHub Actions) corre tests y build en cada PR.
+Issue → rama por funcionalidad → Pull Request con code review → CI en verde → merge a `main` → deploy con Jenkins.
+
+**CI** (`.github/workflows/ci.yml`, en cada push y cada Pull Request): `npm ci` → **ESLint** → **npm audit** (dependencias de producción, nivel alto) → Vitest → build de producción y build del modo demo.
