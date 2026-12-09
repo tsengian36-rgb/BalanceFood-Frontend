@@ -1,12 +1,19 @@
+# Pipeline de la web: se ejecuta en cada push (cualquier rama) y en cada Pull Request.
+# Etapas: 1) instalación de dependencias, 2) linter, 3) seguridad, 4) tests y 5) build.
+# El despliegue a producción lo hace Jenkins al integrar en main (ver Jenkinsfile).
 name: CI
 
 on:
   push:
-    branches: [main, production]
   pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   web:
+    name: Lint, seguridad, tests y build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,8 +21,15 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - name: Tests (Vitest)
+      - name: 1. Instalar dependencias
+        run: npm ci
+      - name: 2. Lint (ESLint)
+        run: npm run lint
+      - name: 3. Seguridad (npm audit de las dependencias de producción)
+        run: npm audit --omit=dev --audit-level=high
+      - name: 4. Tests (Vitest)
         run: npm test
-      - name: Build
+      - name: 5. Build de producción
         run: npm run build
+      - name: Build del modo demo
+        run: npm run build:demo

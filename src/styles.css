@@ -257,3 +257,10 @@ tfoot th, tfoot td { border-bottom: 0; background: #fafbfd; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Modo demo (npm run build:demo) */
+.demo-banner { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 0.6rem 1rem; margin-bottom: 1rem; border-radius: 10px; background: #fff7e6; color: #7a4b00; border: 1px solid #f6dca6; font-size: 0.9rem; }
+.demo-users { display: grid; gap: 0.4rem; margin: 0.25rem 0 0.75rem; }
+.demo-users-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0.35rem 0.9rem; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.chip:hover { background: #f1f4fa; }

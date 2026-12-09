@@ -15,6 +15,10 @@ export function messageFor(error) {
       return error.message || "Revisa los datos ingresados.";
     case 429:
       return "Demasiados intentos. Espera un minuto e inténtalo de nuevo.";
+    case 502:
+    case 503:
+    case 504:
+      return "El servidor no está disponible en este momento. Inténtalo en unos minutos.";
     default:
       if (error.status >= 500) return "El servidor tuvo un problema. Inténtalo más tarde.";
       return error.message || "Ocurrió un error inesperado.";

@@ -9,7 +9,7 @@ Proyecto de **Computación Web y Móvil (INFO8)** — UTEM.
 
 ## Stack
 
-React 18 · Vite 5 · React Router 6 · JavaScript · CSS propio (responsive, sin framework) · Vitest + Testing Library.
+React 18 · Vite 5 · React Router 7 · JavaScript · CSS propio (responsive, sin framework) · Vitest + Testing Library · ESLint 9.
 
 ## Puesta en marcha
 
@@ -25,6 +25,7 @@ npm run dev              # http://localhost:5173
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
 | `npm test` | Tests (Vitest) |
+| `npm run lint` | ESLint (JS, React, hooks) |
 | `npm run build` | Build de producción en `dist/` |
 | `npm run preview` | Sirve el build localmente |
 
@@ -94,7 +95,22 @@ src/
 npm test
 ```
 
-18 tests: cliente API (token, 401, 422, sin red), mensajes de error, formatos, formulario de login y `RoleGate`/inicio por rol.
+25 tests: cliente API (token, 401, 422, sin red), mensajes de error (incluido servidor no disponible), formatos, formulario de login,
+`RoleGate`/inicio por rol, `RequireAuth` (si el servidor no responde al recargar, ofrece *Reintentar* sin cerrar la sesión)
+y el servidor simulado del modo demo.
+
+## Modo demo (sin servidor)
+
+```bash
+npm run build:demo   # genera dist-demo/
+```
+
+Compila la web con `VITE_DEMO_MODE=true`: `src/api/client.js` deja de usar `fetch` y responde un servidor simulado
+(`src/demo/demoServer.js`) con las mismas rutas, roles (403), validaciones (422) y cálculos que la API Rails, sobre datos
+de ejemplo guardados en `localStorage`. Usa rutas con `#` y rutas relativas, así que `dist-demo/` funciona abierto desde
+cualquier carpeta o hosting estático. En el login aparecen botones con las cuentas de prueba y arriba una franja
+*Modo demo* con **Reiniciar demo**. La app móvil usa el mismo servidor simulado y la misma clave de almacenamiento, por eso
+en la página de demostración lo que se registra en el teléfono aparece en la web.
 
 ## Despliegue
 
@@ -109,4 +125,6 @@ Alternativa: sitio estático en Vercel, Netlify o Render. `vercel.json` y `publi
 
 ## Flujo de trabajo
 
-Ramas por funcionalidad → Pull Request con code review de otro integrante → merge a `main`. CI (GitHub Actions) corre tests y build en cada PR.
+Issue → rama por funcionalidad → Pull Request con code review → CI en verde → merge a `main` → deploy con Jenkins.
+
+**CI** (`.github/workflows/ci.yml`, en cada push y cada Pull Request): `npm ci` → **ESLint** → **npm audit** (dependencias de producción, nivel alto) → Vitest → build de producción y build del modo demo.
