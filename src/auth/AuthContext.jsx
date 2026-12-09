@@ -22,13 +22,7 @@ export function AuthProvider({ children }) {
 
   // Al recargar la página se recupera el usuario a partir del token guardado.
   // Un 401 ya borra el token en el cliente HTTP; cualquier otro error permite reintentar.
-  const restoreSession = useCallback(() => {
-    if (!tokenStore.get()) {
-      setChecking(false);
-      return;
-    }
-    setChecking(true);
-    setRestoreError(null);
+  const fetchSession = useCallback(() => {
     authApi
       .me()
       .then(setUser)
@@ -38,9 +32,21 @@ export function AuthProvider({ children }) {
       .finally(() => setChecking(false));
   }, []);
 
+  // "Reintentar" tras un error de red: vuelve a mostrar la carga y consulta de nuevo.
+  const restoreSession = useCallback(() => {
+    if (!tokenStore.get()) {
+      setChecking(false);
+      return;
+    }
+    setChecking(true);
+    setRestoreError(null);
+    fetchSession();
+  }, [fetchSession]);
+
+  // Al montar, `checking` ya parte en true si hay token: solo falta consultar la API.
   useEffect(() => {
-    restoreSession();
-  }, [restoreSession]);
+    if (tokenStore.get()) fetchSession();
+  }, [fetchSession]);
 
   const startSession = useCallback(({ token, user: sessionUser }) => {
     tokenStore.set(token);

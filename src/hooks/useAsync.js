@@ -19,8 +19,10 @@ export function useAsync(loader, deps = []) {
 
   useEffect(() => {
     run();
+    // Al desmontar o cambiar la dependencia, invalida la petición en curso.
+    const counter = requestId;
     return () => {
-      requestId.current++;
+      counter.current++;
     };
   }, [run]);
 
