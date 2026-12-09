@@ -1,4 +1,7 @@
+import { DEMO_MODE, demoServer } from "../demo/demoMode.js";
+
 // Cliente HTTP único: agrega el token, normaliza errores y avisa cuando la sesión expira (401).
+// En modo demo las peticiones las responde el servidor simulado del navegador (src/demo).
 const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1").replace(/\/$/, "");
 const TOKEN_KEY = "balancefood.token";
 
@@ -36,10 +39,15 @@ export async function request(path, { method = "GET", body, params } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let response;
-  try {
-    response = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  } catch {
-    throw new ApiError("Sin conexión con el servidor", 0);
+  if (DEMO_MODE) {
+    const result = await demoServer().handle({ method, path, params, body, token });
+    response = { status: result.status, ok: result.status >= 200 && result.status < 300, json: async () => result.data };
+  } else {
+    try {
+      response = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    } catch {
+      throw new ApiError("Sin conexión con el servidor", 0);
+    }
   }
 
   if (response.status === 204) return null;

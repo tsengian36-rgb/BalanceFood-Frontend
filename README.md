@@ -94,8 +94,22 @@ src/
 npm test
 ```
 
-22 tests: cliente API (token, 401, 422, sin red), mensajes de error (incluido servidor no disponible), formatos, formulario de login,
-`RoleGate`/inicio por rol y `RequireAuth` (si el servidor no responde al recargar, ofrece *Reintentar* sin cerrar la sesión).
+25 tests: cliente API (token, 401, 422, sin red), mensajes de error (incluido servidor no disponible), formatos, formulario de login,
+`RoleGate`/inicio por rol, `RequireAuth` (si el servidor no responde al recargar, ofrece *Reintentar* sin cerrar la sesión)
+y el servidor simulado del modo demo.
+
+## Modo demo (sin servidor)
+
+```bash
+npm run build:demo   # genera dist-demo/
+```
+
+Compila la web con `VITE_DEMO_MODE=true`: `src/api/client.js` deja de usar `fetch` y responde un servidor simulado
+(`src/demo/demoServer.js`) con las mismas rutas, roles (403), validaciones (422) y cálculos que la API Rails, sobre datos
+de ejemplo guardados en `localStorage`. Usa rutas con `#` y rutas relativas, así que `dist-demo/` funciona abierto desde
+cualquier carpeta o hosting estático. En el login aparecen botones con las cuentas de prueba y arriba una franja
+*Modo demo* con **Reiniciar demo**. La app móvil usa el mismo servidor simulado y la misma clave de almacenamiento, por eso
+en la página de demostración lo que se registra en el teléfono aparece en la web.
 
 ## Despliegue
 

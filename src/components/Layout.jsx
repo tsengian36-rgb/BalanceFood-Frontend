@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { ROLE_LABELS } from "../lib/format.js";
+import { DEMO_MODE, resetDemo } from "../demo/demoMode.js";
 
 // Menú lateral: cada entrada declara qué roles la ven (null = todos, incluido visitante).
 const NAV = [
@@ -32,7 +33,7 @@ export default function Layout() {
       <aside className={`sidebar ${open ? "open" : ""}`}>
         <div className="sidebar-top">
           <NavLink to="/" className="logo" onClick={() => setOpen(false)}>
-            <img className="logo-mark" src="/logo.png" alt="" width="40" height="40" />
+            <img className="logo-mark" src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="40" height="40" />
             <span>
               BalanceFood
               <small>Tu beca, bien repartida</small>
@@ -83,6 +84,16 @@ export default function Layout() {
       </aside>
 
       <main className="content" id="contenido">
+        {DEMO_MODE && (
+          <div className="demo-banner" role="note">
+            <span>
+              <strong>Modo demo</strong> · funciona sin servidor: los datos de ejemplo se guardan en este navegador.
+            </span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={resetDemo}>
+              Reiniciar demo
+            </button>
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

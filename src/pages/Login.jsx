@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { Field } from "../components/ui.jsx";
 import { messageFor } from "../lib/errors.js";
+import { DEMO_MODE, DEMO_PASSWORD, DEMO_USERS } from "../demo/demoMode.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -72,6 +73,18 @@ export default function Login() {
         <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
           {busy ? "Ingresando…" : "Ingresar"}
         </button>
+        {DEMO_MODE && (
+          <div className="demo-users">
+            <span className="muted small">Usuarios de prueba (contraseña {DEMO_PASSWORD}):</span>
+            <div className="demo-users-row">
+              {DEMO_USERS.map((u) => (
+                <button key={u.email} type="button" className="chip" onClick={() => setForm({ email: u.email, password: DEMO_PASSWORD })}>
+                  {u.role}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <p className="muted small">
           ¿Primera vez? <Link to="/registro">Crea tu cuenta</Link> · <Link to="/explorar">Ver locales sin cuenta</Link>
         </p>
